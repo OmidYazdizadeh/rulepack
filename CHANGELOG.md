@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v0.58.0 (2026-12-26)
+
+### Features
+
+- **hook**: Remove agent hooks with rulepack hook uninstall
+  ([#747](https://github.com/justmatias/rulepack/pull/747),
+  [`d987557`](https://github.com/justmatias/rulepack/commit/d987557ee19f03c19f35e743ed5e6b56c96927e2))
+
+### Refactoring
+
+- **hook**: Move format_hook_location to discovery
+  ([#747](https://github.com/justmatias/rulepack/pull/747),
+  [`d987557`](https://github.com/justmatias/rulepack/commit/d987557ee19f03c19f35e743ed5e6b56c96927e2))
+
+### Testing
+
+- **hook**: Assert both scopes' files after an uninstall
+  ([#747](https://github.com/justmatias/rulepack/pull/747),
+  [`d987557`](https://github.com/justmatias/rulepack/commit/d987557ee19f03c19f35e743ed5e6b56c96927e2))
+
+
 ## v0.57.1 (2026-12-26)
 
 ### Bug Fixes
