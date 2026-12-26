@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v0.58.2 (2026-12-26)
+
+### Bug Fixes
+
+- **hook**: Warn instead of crashing on a damaged session lock
+  ([#752](https://github.com/justmatias/rulepack/pull/752),
+  [`4d669d2`](https://github.com/justmatias/rulepack/commit/4d669d2c627f4bc1467cf37c064cb83983924027))
+
+
 ## v0.58.1 (2026-12-26)
 
 ### Bug Fixes
