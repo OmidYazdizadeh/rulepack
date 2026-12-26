@@ -2,6 +2,21 @@
 
 <!-- version list -->
 
+## v0.58.1 (2026-12-26)
+
+### Bug Fixes
+
+- **hook**: Report a broken rule when a local rule shares its ID
+  ([#751](https://github.com/justmatias/rulepack/pull/751),
+  [`e4c5bfb`](https://github.com/justmatias/rulepack/commit/e4c5bfbb05bd6d00e9737bff5c22a4dbd7abe292))
+
+### Testing
+
+- **cli**: Reuse the broken rule writer in shared-ID tests
+  ([#751](https://github.com/justmatias/rulepack/pull/751),
+  [`e4c5bfb`](https://github.com/justmatias/rulepack/commit/e4c5bfbb05bd6d00e9737bff5c22a4dbd7abe292))
+
+
 ## v0.58.0 (2026-12-26)
 
 ### Features
