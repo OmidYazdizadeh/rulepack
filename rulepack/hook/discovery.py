@@ -1,9 +1,10 @@
+import re
 import shlex
 from pathlib import Path
 
 from pydantic import BaseModel, Field, TypeAdapter
 
-from rulepack.utils import StrictModel
+from rulepack.utils import StrictModel, format_relative_posix
 
 from .harnesses import HARNESS_SETUPS, HarnessSetup
 
@@ -13,6 +14,11 @@ class HookHandler(BaseModel):
     command: str | None = Field(
         default=None, description="Shell command; None when the handler has none."
     )
+
+    @property
+    def shell_command(self) -> str | None:
+        """The command the harness runs, None when it runs none."""
+        return (self.command or None) if self.type == "command" else None
 
 
 class HookEntry(HookHandler):
@@ -28,11 +34,7 @@ class HookEntry(HookHandler):
 
     def list_commands(self) -> list[str]:
         handlers = self.hooks if self.hooks is not None else [self]
-        return [
-            handler.command
-            for handler in handlers
-            if handler.type == "command" and handler.command
-        ]
+        return [command for handler in handlers if (command := handler.shell_command)]
 
 
 HOOK_FILE = TypeAdapter(dict[str, object])
@@ -55,6 +57,15 @@ def parse_rulepack_command(command: str) -> RulepackCommand | None:
             event = words[index + 2] if index + 2 < len(words) else ""
             return RulepackCommand(executable=words[0], event=event)
     return None
+
+
+# Text whose `;`, `&`, `|` and newlines do not join two commands.
+NOT_CHAINING = re.compile(r""""(?:\\.|[^"\\])*"|'[^']*'|\\.|&>|[<>]&|>\|""", re.DOTALL)
+
+
+def chains_commands(command: str) -> bool:
+    """Whether the shell command runs more than one command."""
+    return re.search(r"[;&|\n]", NOT_CHAINING.sub("", command.strip())) is not None
 
 
 class HookRegistration(StrictModel):
@@ -124,6 +135,12 @@ def list_hook_paths(*, harness: HarnessSetup, project: Path, home: Path) -> list
         # A project that is the home directory reaches some files twice.
         paths.setdefault(path.resolve(), path)
     return list(paths.values())
+
+
+def format_hook_location(*, path: Path, project: Path, home: Path) -> str:
+    if path.is_relative_to(project):
+        return format_relative_posix(path=path, root=project)
+    return f"~/{path.relative_to(home).as_posix()}"
 
 
 def discover_hook_files(*, project: Path, home: Path) -> list[HookFile]:
