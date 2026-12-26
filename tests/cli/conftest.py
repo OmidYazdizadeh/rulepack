@@ -14,6 +14,8 @@ import yaml
 from rulepack import cli
 from tests.helpers import INVERTED_SAMPLE_ERROR_TEST, run_git, write_user_rule
 
+from .helpers import write_broken_rule
+
 
 @pytest.fixture
 def run_rulepack(
@@ -136,9 +138,7 @@ def scan_finding_paths() -> set[str]:
 
 @pytest.fixture
 def _write_broken_rule(lint_sandbox: Path) -> None:
-    (lint_sandbox / "lint" / "rules" / "broken.yml").write_text(
-        "id: broken\nlanguage: Python\nmessage: No rule\n", encoding="utf-8"
-    )
+    write_broken_rule(lint_sandbox)
 
 
 @pytest.fixture
@@ -340,3 +340,39 @@ def _invert_source_examples(source_work: Path) -> None:
     (source_work / "lint" / "rule-tests" / "sample-error-test.yml").write_text(
         INVERTED_SAMPLE_ERROR_TEST, encoding="utf-8"
     )
+
+
+@pytest.fixture(params=["pack", "personal"])
+def shared_id_repository(request: pytest.FixtureRequest) -> Path:
+    """A repo whose local sample-error shares its ID with a pack or personal rule."""
+    if request.param == "pack":
+        request.getfixturevalue("_write_local_check_with_pack_id")
+        return request.getfixturevalue("locked_consumer")
+    request.getfixturevalue("_write_user_rules")
+    return request.getfixturevalue("lint_sandbox")
+
+
+@pytest.fixture
+def _write_uncommitted_file(shared_id_repository: Path) -> None:
+    (shared_id_repository / "edited.py").write_text("print(1)\n", encoding="utf-8")
+
+
+@pytest.fixture(
+    params=["broken.yml", "'ast-grep' was not found"],
+    ids=["broken-rule", "missing-ast-grep"],
+)
+def ast_grep_error(request: pytest.FixtureRequest) -> str:
+    return request.param
+
+
+@pytest.fixture
+def _cause_ast_grep_error(
+    *,
+    request: pytest.FixtureRequest,
+    ast_grep_error: str,
+    shared_id_repository: Path,
+) -> None:
+    if ast_grep_error == "broken.yml":
+        write_broken_rule(shared_id_repository)
+    else:
+        request.getfixturevalue("_hide_ast_grep")
