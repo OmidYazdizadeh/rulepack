@@ -189,6 +189,26 @@ def test_upgrade_reports_source_as_unlocked_when_it_has_no_pin(
     assert read_pin(consumer)["commit"] == newest
 
 
+def test_upgrade_reports_ref_move_when_source_has_no_pin(
+    *,
+    consumer: Path,
+    lock_file: Path,
+    publish_tag: Callable[[str], str],
+    set_ref: Callable[[str], None],
+    upgrade: Callable[..., subprocess.CompletedProcess[str]],
+) -> None:
+    publish_tag("v1.0.0")
+    newest = publish_tag("v2.0.0")
+    set_ref("v1.0.0")
+    assert not lock_file.exists()
+
+    completed = upgrade()
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout == f"- team: v1.0.0 (unlocked) -> v2.0.0 ({newest})\n"
+    assert read_pin(consumer)["ref"] == "v2.0.0"
+
+
 def test_upgrade_saves_nothing_when_the_new_commit_cannot_build_a_selected_pack(
     *,
     run_pin_moving_command: Callable[[], subprocess.CompletedProcess[str]],
