@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v0.58.4 (2026-12-27)
+
+### Bug Fixes
+
+- **packs**: Show the ref move for unlocked sources
+  ([#768](https://github.com/justmatias/rulepack/pull/768),
+  [`92d4e75`](https://github.com/justmatias/rulepack/commit/92d4e75ea6b14b3735222b7a211907ddde713212))
+
+### Refactoring
+
+- **packs**: Choose an upgrade's old ref in one place
+  ([#768](https://github.com/justmatias/rulepack/pull/768),
+  [`92d4e75`](https://github.com/justmatias/rulepack/commit/92d4e75ea6b14b3735222b7a211907ddde713212))
+
+### Testing
+
+- **packs**: Share the setup that points a source at a ref
+  ([#768](https://github.com/justmatias/rulepack/pull/768),
+  [`92d4e75`](https://github.com/justmatias/rulepack/commit/92d4e75ea6b14b3735222b7a211907ddde713212))
+
+
 ## v0.58.3 (2026-12-27)
 
 ### Chores
