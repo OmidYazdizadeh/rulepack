@@ -129,6 +129,83 @@ def test_upgrade_moves_to_the_newest_stable_version_when_ref_is_a_version(
     assert 'ref = "v10.0.0"' in (consumer / ".rulepack.toml").read_text()
 
 
+def test_upgrade_reports_ref_move_when_the_lock_already_matches(
+    *,
+    consumer: Path,
+    config_ref_move: tuple[str, str | None],
+    read_project_files: Callable[[], list[bytes]],
+    upgrade: RunCommand,
+) -> None:
+    newest, oldest = config_ref_move
+    before = read_project_files()
+    assert b'ref = "v1.0.0" # restore this ref' in before[0]
+    assert f'commit = "{newest}"'.encode() in before[1]
+
+    expected = (
+        f"- release: v1.0.0 ({oldest}) -> v2.0.0 ({newest})\n"
+        if oldest is not None
+        else ""
+    ) + f"- team: v1.0.0 -> v2.0.0 (lock unchanged at {newest})\n"
+    preview = upgrade("--dry-run")
+    assert preview.returncode == 0, preview.stderr
+    assert preview.stdout == "Dry run, nothing written:\n" + expected
+    assert read_project_files() == before
+
+    completed = upgrade()
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout == expected
+    after = read_project_files()
+    assert b'ref = "v2.0.0" # restore this ref' in after[0]
+    assert (after[1] != before[1]) is (oldest is not None)
+    assert read_pin(consumer)["commit"] == newest
+    if oldest is not None:
+        assert read_pin(consumer, "release")["commit"] == newest
+
+    repeated = upgrade()
+    assert repeated.returncode == 0, repeated.stderr
+    assert repeated.stdout == "Nothing to upgrade.\n"
+    assert read_project_files() == after
+
+
+def test_upgrade_reports_config_ref_when_it_differs_from_the_previous_pin(
+    *,
+    consumer: Path,
+    publish_tag: Callable[[str], str],
+    lock_at_ref: Callable[[str], None],
+    read_project_files: Callable[[], list[bytes]],
+    upgrade: RunCommand,
+) -> None:
+    publish_tag("v1.0.0")
+    previous = publish_tag("v2.0.0")
+    lock_at_ref("v2.0.0")
+    assert read_pin(consumer)["commit"] == previous
+    newest = publish_tag("v3.0.0")
+    config_file = consumer / ".rulepack.toml"
+    config_file.write_text(
+        config_file.read_text(encoding="utf-8").replace(
+            'ref = "v2.0.0"', 'ref = "v1.0.0"'
+        ),
+        encoding="utf-8",
+    )
+    before = read_project_files()
+    assert b'ref = "v1.0.0"' in before[0]
+    assert f'commit = "{previous}"'.encode() in before[1]
+
+    expected = (
+        f"- team: v2.0.0 ({previous}) -> v3.0.0 ({newest}) (config: v1.0.0 -> v3.0.0)\n"
+    )
+    preview = upgrade("--dry-run")
+    assert preview.returncode == 0, preview.stderr
+    assert preview.stdout == "Dry run, nothing written:\n" + expected
+    assert read_project_files() == before
+
+    completed = upgrade()
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stdout == expected
+    assert read_project_files() != before
+    assert read_pin(consumer)["commit"] == newest
+
+
 def test_upgrade_moves_to_the_stable_version_when_ref_is_its_prerelease(
     *,
     consumer: Path,
@@ -167,7 +244,7 @@ def test_upgrade_keeps_the_locked_commit_when_the_lock_already_has_the_newest_ta
     completed = upgrade()
 
     assert completed.returncode == 0, completed.stderr
-    assert completed.stdout == "Nothing to upgrade.\n"
+    assert completed.stdout == f"- team: v1.0.0 -> v1.1.0 (lock unchanged at {locked})\n"
     assert lock_file.read_bytes() == before
     assert read_pin(consumer)["ref"] == "v1.1.0"
 

@@ -70,6 +70,36 @@ def lock_at_ref(
     return lock
 
 
+@pytest.fixture(params=[False, True], ids=["config-only", "mixed"])
+def config_ref_move(
+    *,
+    request: pytest.FixtureRequest,
+    consumer: Path,
+    source_url: str,
+    publish_tag: Callable[[str], str],
+    lock_at_ref: Callable[[str], None],
+) -> tuple[str, str | None]:
+    """Restore an old config ref while keeping a newer pin, with an optional second source."""
+    oldest = publish_tag("v1.0.0")
+    newest = publish_tag("v2.0.0")
+    if request.param:
+        append_git_sources(
+            consumer=consumer, url=source_url, refs={"release": "v1.0.0"}
+        )
+    lock_at_ref("v2.0.0")
+    assert read_pin(consumer)["commit"] == newest
+    if request.param:
+        assert read_pin(consumer, "release")["commit"] == oldest
+    config_file = consumer / ".rulepack.toml"
+    config_file.write_text(
+        config_file.read_text(encoding="utf-8").replace(
+            'ref = "v2.0.0"', 'ref = "v1.0.0" # restore this ref'
+        ),
+        encoding="utf-8",
+    )
+    return newest, oldest if request.param else None
+
+
 @pytest.fixture
 def upgrade(consumer: Path, run_rulepack: RunCommand) -> RunCommand:
     def run(*arguments: str) -> subprocess.CompletedProcess[str]:
