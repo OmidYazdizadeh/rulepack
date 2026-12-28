@@ -2,6 +2,37 @@
 
 <!-- version list -->
 
+## v0.58.6 (2026-12-28)
+
+### Bug Fixes
+
+- List applicable files per batch of a long file selection
+  ([#794](https://github.com/justmatias/rulepack/pull/794),
+  [`cf3ce7e`](https://github.com/justmatias/rulepack/commit/cf3ce7ee1e0f219a1638de004e314f4d52f05027))
+
+- Reject an ast-grep trace without a rule summary
+  ([#794](https://github.com/justmatias/rulepack/pull/794),
+  [`cf3ce7e`](https://github.com/justmatias/rulepack/commit/cf3ce7ee1e0f219a1638de004e314f4d52f05027))
+
+- Stop hook uninstall and ast-grep parsing from misreading input
+  ([#794](https://github.com/justmatias/rulepack/pull/794),
+  [`cf3ce7e`](https://github.com/justmatias/rulepack/commit/cf3ce7ee1e0f219a1638de004e314f4d52f05027))
+
+- **hook**: Keep a hook that runs a second command on uninstall
+  ([#794](https://github.com/justmatias/rulepack/pull/794),
+  [`cf3ce7e`](https://github.com/justmatias/rulepack/commit/cf3ce7ee1e0f219a1638de004e314f4d52f05027))
+
+- **hook**: Match a symlinked Antigravity workspace to the edit
+  ([#794](https://github.com/justmatias/rulepack/pull/794),
+  [`cf3ce7e`](https://github.com/justmatias/rulepack/commit/cf3ce7ee1e0f219a1638de004e314f4d52f05027))
+
+### Testing
+
+- Trim redundant subprocess runs in scan and uninstall tests
+  ([#794](https://github.com/justmatias/rulepack/pull/794),
+  [`cf3ce7e`](https://github.com/justmatias/rulepack/commit/cf3ce7ee1e0f219a1638de004e314f4d52f05027))
+
+
 ## v0.58.5 (2026-12-28)
 
 ### Bug Fixes
