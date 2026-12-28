@@ -2,6 +2,53 @@
 
 <!-- version list -->
 
+## v0.58.7 (2026-12-28)
+
+### Bug Fixes
+
+- Escape U+007F when writing TOML strings ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Keep packs.toml inside its source ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Reject bad pack input and settings without crashing
+  ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Report a commit that cannot be extracted ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Report a packs.toml that links to itself ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Report invalid environment settings without a traceback
+  ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+### Refactoring
+
+- Access settings as attributes again ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Catch settings errors in the CLI ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Read settings through a cached function ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Render rulepack.lock with tomlkit ([#804](https://github.com/justmatias/rulepack/pull/804),
+  [`266e784`](https://github.com/justmatias/rulepack/commit/266e784a4a448ac3da8006232d8f3f4c5518af47))
+
+### Testing
+
+- Reuse the lock and hook event fixtures ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+- Share the invalid git timeout fixture ([#800](https://github.com/justmatias/rulepack/pull/800),
+  [`c92a625`](https://github.com/justmatias/rulepack/commit/c92a625238162416faa612a65b99ab38dc09ba64))
+
+
 ## v0.58.6 (2026-12-28)
 
 ### Bug Fixes
