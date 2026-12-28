@@ -2,6 +2,31 @@
 
 <!-- version list -->
 
+## v0.58.8 (2026-12-28)
+
+### Bug Fixes
+
+- **packs**: Read pack YAML values the way ast-grep does
+  ([#802](https://github.com/justmatias/rulepack/pull/802),
+  [`06cf86b`](https://github.com/justmatias/rulepack/commit/06cf86b922655abc01ce5657d3934e9daa54cdd8))
+
+### Refactoring
+
+- **sgconfig**: Split sgconfig into a package
+  ([#809](https://github.com/justmatias/rulepack/pull/809),
+  [`a097d3b`](https://github.com/justmatias/rulepack/commit/a097d3b2ad57a4b5de7f80595735f4a60d944a3a))
+
+### Testing
+
+- **lint**: Cover number-like regex strings in pack and personal rules
+  ([#802](https://github.com/justmatias/rulepack/pull/802),
+  [`06cf86b`](https://github.com/justmatias/rulepack/commit/06cf86b922655abc01ce5657d3934e9daa54cdd8))
+
+- **sgconfig**: Inline single-use scalar fixtures
+  ([#802](https://github.com/justmatias/rulepack/pull/802),
+  [`06cf86b`](https://github.com/justmatias/rulepack/commit/06cf86b922655abc01ce5657d3934e9daa54cdd8))
+
+
 ## v0.58.7 (2026-12-28)
 
 ### Bug Fixes
