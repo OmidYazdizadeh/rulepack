@@ -31,3 +31,13 @@ updates:
     # Dependabot raises every minimum whenever the description stops matching
     # the PyPI summary. uv does not accept `widen`.
     versioning-strategy: 'increase-if-necessary'
+
+  - package-ecosystem: 'pre-commit'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
