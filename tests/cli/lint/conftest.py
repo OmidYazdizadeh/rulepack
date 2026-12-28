@@ -9,6 +9,7 @@ import pytest
 
 from rulepack.engine.findings import INVALID_STREAM_MESSAGE
 from rulepack.lint import StepResult
+from tests.cli.helpers import RunScan
 from tests.helpers import INVERTED_SAMPLE_ERROR_TEST, run_git
 
 from .helpers import write_target_files
@@ -17,26 +18,6 @@ from .helpers import write_target_files
 @pytest.fixture
 def _set_ascii_terminal_encoding(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PYTHONIOENCODING", "ascii")
-
-
-@pytest.fixture(
-    params=[
-        ((), True, ["local.py"]),
-        (("--changed",), True, ["local.py"]),
-        (("../b/other.py",), True, [str(Path("../b/other.py"))]),
-        (("--changed",), False, []),
-    ],
-    ids=[
-        "full",
-        "changed",
-        "explicit-sibling",
-        "changed-sibling-only",
-    ],
-)
-def nested_scan_case(
-    request: pytest.FixtureRequest,
-) -> tuple[tuple[str, ...], bool, list[str]]:
-    return request.param
 
 
 @pytest.fixture
@@ -52,7 +33,7 @@ def scan_type_change(
     *,
     request: pytest.FixtureRequest,
     lint_sandbox: Path,
-    run_lint: Callable[..., tuple[int, dict[str, Any]]],
+    run_lint: RunScan,
     commit: Callable[..., None],
 ) -> Callable[[], tuple[int, dict[str, Any]]]:
     def scan() -> tuple[int, dict[str, Any]]:
@@ -65,15 +46,8 @@ def scan_type_change(
     return scan
 
 
-@pytest.fixture(params=[(), ("--changed",)], ids=["full", "changed"])
-def scan_arguments(request: pytest.FixtureRequest) -> tuple[str, ...]:
-    return request.param
-
-
 @pytest.fixture
-def run_lint(
-    scan: Callable[..., tuple[int, dict[str, Any]]], lint_sandbox: Path
-) -> Callable[..., tuple[int, dict[str, Any]]]:
+def run_lint(scan: RunScan, lint_sandbox: Path) -> RunScan:
     return partial(scan, lint_sandbox)
 
 
@@ -187,11 +161,6 @@ def launched_commands(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
 
     monkeypatch.setattr(subprocess, "run", record)
     return commands
-
-
-@pytest.fixture(params=["main", ""])
-def unused_base_ref(request: pytest.FixtureRequest) -> str:
-    return request.param
 
 
 @pytest.fixture(params=["consumer", "source"])
@@ -421,7 +390,7 @@ def rule_selection_case(
 
 @pytest.fixture
 def report_rules_per_mode(
-    locked_consumer: Path, scan: Callable[..., tuple[int, dict[str, Any]]]
+    locked_consumer: Path, scan: RunScan
 ) -> Callable[[], list[set[tuple[str, str]]]]:
     """new.py's rules and severities in a full, explicit and changed scan."""
 

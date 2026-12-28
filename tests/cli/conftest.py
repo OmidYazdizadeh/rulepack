@@ -14,7 +14,7 @@ import yaml
 from rulepack import cli
 from tests.helpers import INVERTED_SAMPLE_ERROR_TEST, run_git, write_user_rule
 
-from .helpers import write_broken_rule
+from .helpers import RunCommand, RunScan, write_broken_rule
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def run_rulepack(
     repository_root: Path,
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
-) -> Callable[..., subprocess.CompletedProcess[str]]:
+) -> RunCommand:
     def run(
         command: str, *arguments: str, working_directory: Path = repository_root
     ) -> subprocess.CompletedProcess[str]:
@@ -50,9 +50,7 @@ def run_rulepack(
 
 
 @pytest.fixture
-def scan(
-    run_rulepack: Callable[..., subprocess.CompletedProcess[str]],
-) -> Callable[..., tuple[int, dict[str, Any]]]:
+def scan(run_rulepack: RunCommand) -> RunScan:
     def run(repository: Path, *arguments: str) -> tuple[int, dict[str, Any]]:
         completed = run_rulepack(
             "lint", "--json", *arguments, working_directory=repository
@@ -240,36 +238,6 @@ def _raise_key_error_from_config(monkeypatch: pytest.MonkeyPatch) -> None:
         "rulepack.cli.commands.config.resolve_config",
         Mock(side_effect=KeyError("unexpected-bug")),
     )
-
-
-@pytest.fixture(
-    params=[
-        ("lint", "--json"),
-        ("config", "--rules"),
-        ("config", "--rules", "--json"),
-    ],
-    ids=["lint-json", "config-rules-text", "config-rules-json"],
-)
-def inspection_arguments(request: pytest.FixtureRequest) -> tuple[str, ...]:
-    return request.param
-
-
-@pytest.fixture(
-    params=[((), "Missing command"), (("unknown",), "No such command")],
-    ids=["missing", "unknown"],
-)
-def invalid_root_command(request: pytest.FixtureRequest) -> tuple[tuple[str, ...], str]:
-    return request.param
-
-
-@pytest.fixture(
-    params=[(("--version",), []), (("test", "--help"), ["rulepack.cli.commands.test"])],
-    ids=["version", "one-command"],
-)
-def command_imports(
-    request: pytest.FixtureRequest,
-) -> tuple[tuple[str, ...], list[str]]:
-    return request.param
 
 
 @pytest.fixture

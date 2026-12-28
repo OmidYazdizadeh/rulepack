@@ -1,10 +1,10 @@
 import os
-import subprocess
 import tomllib
-from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+
+from tests.cli.helpers import RunCommand
 
 from .helpers import read_tree
 
@@ -18,7 +18,7 @@ from .helpers import read_tree
 )
 def test_init_writes_an_empty_config_when_run_with_or_without_local_checks(
     *,
-    run_init: Callable[..., subprocess.CompletedProcess[str]],
+    run_init: RunCommand,
     git_repository: Path,
     arguments: list[str],
     extra_layout: list[str],
@@ -32,7 +32,7 @@ def test_init_writes_an_empty_config_when_run_with_or_without_local_checks(
 
 
 def test_init_writes_config_when_only_an_ast_grep_layout_exists(
-    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
+    run_init: RunCommand, git_repository: Path
 ) -> None:
     checks = git_repository / "lint"
     (checks / "rules").mkdir(parents=True)
@@ -49,11 +49,11 @@ def test_init_writes_config_when_only_an_ast_grep_layout_exists(
     assert {path: after[path] for path in before} == before
 
 
+@pytest.mark.parametrize(
+    "init_arguments", [(), ("--local-checks",)], ids=["fresh", "local"]
+)
 def test_init_changes_nothing_when_run_twice(
-    *,
-    run_init: Callable[..., subprocess.CompletedProcess[str]],
-    git_repository: Path,
-    init_arguments: tuple[str, ...],
+    *, run_init: RunCommand, git_repository: Path, init_arguments: tuple[str, ...]
 ) -> None:
     first = run_init(*init_arguments)
     assert first.returncode == 0, first.stderr
@@ -66,7 +66,7 @@ def test_init_changes_nothing_when_run_twice(
 
 
 def test_init_writes_the_root_layout_when_run_below_a_nested_config(
-    git_repository: Path, run_rulepack: Callable[..., subprocess.CompletedProcess[str]]
+    git_repository: Path, run_rulepack: RunCommand
 ) -> None:
     nested = git_repository / "nested"
     nested.mkdir()
@@ -79,7 +79,7 @@ def test_init_writes_the_root_layout_when_run_below_a_nested_config(
 
 
 def test_init_uses_platform_line_endings_when_creating_config(
-    git_repository: Path, run_init: Callable[..., subprocess.CompletedProcess[str]]
+    git_repository: Path, run_init: RunCommand
 ) -> None:
     config = git_repository / ".rulepack.toml"
     assert not config.exists()
@@ -92,7 +92,7 @@ def test_init_uses_platform_line_endings_when_creating_config(
 
 
 def test_init_leaves_layout_as_it_is_when_config_exists(
-    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
+    run_init: RunCommand, git_repository: Path
 ) -> None:
     (git_repository / ".rulepack.toml").write_text("packs = []\n")
 
@@ -107,7 +107,7 @@ def test_init_leaves_layout_as_it_is_when_config_exists(
 
 
 def test_init_preserves_placeholder_when_rules_folder_already_exists(
-    run_init: Callable[..., subprocess.CompletedProcess[str]], git_repository: Path
+    run_init: RunCommand, git_repository: Path
 ) -> None:
     placeholder = git_repository / "lint/rules/.gitkeep"
     placeholder.parent.mkdir(parents=True)
