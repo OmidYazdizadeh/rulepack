@@ -24,3 +24,23 @@ def test_read_manifest_fails_when_packs_toml_is_invalid(source_work: Path) -> No
 
     assert "packs.toml" in str(error.value)
     assert "invalid TOML" in str(error.value)
+
+
+@pytest.mark.usefixtures("_link_manifest_outside")
+def test_read_manifest_fails_when_packs_toml_escapes_the_source(
+    source_work: Path,
+) -> None:
+    with pytest.raises(ConfigError) as error:
+        read_manifest(source_work)
+
+    assert str(error.value) == f"{source_work}: packs.toml escapes the source"
+
+
+@pytest.mark.usefixtures("_link_manifest_to_itself")
+def test_read_manifest_fails_when_packs_toml_links_to_itself(
+    source_work: Path,
+) -> None:
+    with pytest.raises(ConfigError) as error:
+        read_manifest(source_work)
+
+    assert str(error.value) == f"{source_work} has no packs.toml"

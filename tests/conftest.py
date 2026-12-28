@@ -17,7 +17,7 @@ from rulepack.packs import lock_project_sources
 from rulepack.packs.catalog import discovery
 from rulepack.rules import merged_sgconfig
 from rulepack.sgconfig import Sgconfig
-from rulepack.utils import Settings
+from rulepack.utils import load_settings
 from rulepack.verify import source_packs
 from tests.packs import UnbuildablePack
 
@@ -185,6 +185,18 @@ def _patch_tool_directories(
 
 
 @pytest.fixture(autouse=True)
+def _clear_cached_settings() -> None:
+    load_settings.cache_clear()
+
+
+@pytest.fixture(params=["0", "soon"], ids=["zero", "not-a-number"])
+def _set_invalid_git_timeout(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RULEPACK_GIT_TIMEOUT", request.param)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
 
@@ -255,6 +267,25 @@ def source_url(source_work: Path, published_source_template: Path) -> str:
         published_source_template / "source.git", source_work.with_suffix(".git")
     )
     return bare.as_uri()
+
+
+@pytest.fixture
+def escaping_symlink_commit(
+    *,
+    source_url: str,  # pylint: disable=unused-argument  # the source is published first
+    source_work: Path,
+) -> str:
+    """Publish a commit with a symlink that points outside it; return its ID."""
+    target = source_work / "link-target"
+    target.write_bytes(b"../outside")
+    blob = run_git(source_work, "hash-object", "-w", target.name).strip()
+    target.unlink()
+    # Written to the index directly, so no OS symlink privilege is needed.
+    entry = f"120000,{blob},escape"
+    run_git(source_work, "update-index", "--add", "--cacheinfo", entry)
+    run_git(source_work, "commit", "--quiet", "-m", "add an escaping symlink")
+    run_git(source_work, "push", "--quiet", "origin", "main")
+    return read_head_commit(source_work)
 
 
 @pytest.fixture
@@ -445,7 +476,8 @@ def install_stalled_git(
             return real_run(command, *args, check=check, **kwargs)
 
         monkeypatch.setattr(subprocess, "run", run_with_fake)
-        monkeypatch.setattr(Settings, "RULEPACK_GIT_TIMEOUT", 0.05)
+        settings = load_settings()
+        monkeypatch.setattr(settings, "RULEPACK_GIT_TIMEOUT", 0.05)
         return timeouts
 
     return install
