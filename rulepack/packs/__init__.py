@@ -5,7 +5,7 @@ from .catalog import (
     SourceCatalog,
 )
 from .loading import load_pack_checks
-from .planning import lock_project_sources
+from .locking import SourceLocker, SourceUpgrade
 from .sources import (
     GitSourceDescription,
     Lock,
@@ -14,7 +14,6 @@ from .sources import (
     SourceDescription,
     describe_sources,
 )
-from .upgrade import SourceUpgrade, upgrade_sources
 
 __all__ = [
     "ALL_PACKS",
@@ -26,9 +25,8 @@ __all__ = [
     "PathSourceDescription",
     "SourceCatalog",
     "SourceDescription",
+    "SourceLocker",
     "SourceUpgrade",
     "describe_sources",
     "load_pack_checks",
-    "lock_project_sources",
-    "upgrade_sources",
 ]
