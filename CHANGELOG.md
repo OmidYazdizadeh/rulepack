@@ -2,6 +2,29 @@
 
 <!-- version list -->
 
+## v0.58.10 (2026-12-29)
+
+### Bug Fixes
+
+- **packs**: Keep the locked commit when the lock has the newest tag
+  ([#841](https://github.com/justmatias/rulepack/pull/841),
+  [`2141bcc`](https://github.com/justmatias/rulepack/commit/2141bcce01c22fe7c8e1d02515174bf3351c7c40))
+
+### Refactoring
+
+- **packs**: Consolidate planning and upgrade into locking
+  ([#841](https://github.com/justmatias/rulepack/pull/841),
+  [`2141bcc`](https://github.com/justmatias/rulepack/commit/2141bcce01c22fe7c8e1d02515174bf3351c7c40))
+
+- **packs**: Group source locking in SourceLocker
+  ([#841](https://github.com/justmatias/rulepack/pull/841),
+  [`2141bcc`](https://github.com/justmatias/rulepack/commit/2141bcce01c22fe7c8e1d02515174bf3351c7c40))
+
+- **rules**: Collapse sgconfig planning DTOs
+  ([#842](https://github.com/justmatias/rulepack/pull/842),
+  [`ea4b201`](https://github.com/justmatias/rulepack/commit/ea4b20112b8bcdf5c8bfbcd6b703250ed6610d80))
+
+
 ## v0.58.9 (2026-12-28)
 
 ### Bug Fixes
